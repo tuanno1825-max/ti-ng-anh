@@ -348,6 +348,7 @@ function renderPart1() {
             <button class="pill-btn ${state.part1Unit === 5 ? 'active' : ''}" onclick="setPart1Unit(5)">Unit 5 (25)</button>
             <button class="pill-btn ${state.part1Unit === 6 ? 'active' : ''}" onclick="setPart1Unit(6)">Unit 6 (25)</button>
             <button class="btn btn-soft" onclick="shuffleMC()">🔀 Trộn câu</button>
+            <button class="btn" onclick="resetMC()">🔄 Làm lại</button>
           </div>
         ` : `
           <div class="pill-group">
@@ -578,6 +579,7 @@ function renderPart2() {
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" onclick="toggleReadVi('${article.id}')">${showVi ? '🙈 Ẩn dịch bài đọc' : '🌐 Hiện dịch bài đọc'}</button>
             <button class="btn btn-soft" onclick="speakText('${esc(article.paragraphs.map((p) => p.en).join(' '))}')">🔊 Nghe bài đọc</button>
+            <button class="btn" onclick="resetReadArticle('${article.id}')">🔄 Làm lại</button>
           </div>
         </div>
 
@@ -652,6 +654,7 @@ function renderPart3() {
           <button class="pill-btn ${state.transDir === 'all' ? 'active' : ''}" onclick="setTransDir('all')">Cả 2 chiều</button>
           <button class="pill-btn ${state.transDir === 'en-vi' ? 'active' : ''}" onclick="setTransDir('en-vi')">🇬🇧 Anh → Việt</button>
           <button class="pill-btn ${state.transDir === 'vi-en' ? 'active' : ''}" onclick="setTransDir('vi-en')">🇻🇳 Việt → Anh</button>
+          <button class="btn" onclick="resetFilteredTrans()">🔄 Làm lại</button>
         </div>
       </div>
     </div>
@@ -923,6 +926,16 @@ window.shuffleMC = () => {
   render();
 };
 
+window.resetMC = () => {
+  const targetIds = new Set((state.part1Unit === 'all' ? MC_DATA : MC_DATA.filter((q) => q.unit === state.part1Unit)).map((q) => q.id));
+  targetIds.forEach((id) => {
+    delete progress.mcAttempts[id];
+  });
+  progress.mcCorrect = progress.mcCorrect.filter((id) => !targetIds.has(id));
+  saveProgress();
+  render();
+};
+
 window.toggleQuestionVi = (id) => {
   const curr = state.mcLocalShowVi[id] !== undefined ? state.mcLocalShowVi[id] : progress.showTranslation;
   state.mcLocalShowVi[id] = !curr;
@@ -1034,6 +1047,15 @@ window.toggleReadQVi = (qid) => {
 };
 window.onReadInput = (qid, val) => { state.readUserAnswers[qid] = val; };
 window.toggleReadReveal = (qid) => { state.readReveal[qid] = !state.readReveal[qid]; render(); };
+window.resetReadArticle = (articleId) => {
+  const article = READ_ANSWER_DATA.find((r) => r.id === articleId);
+  if (!article) return;
+  article.questions.forEach((q) => {
+    delete state.readUserAnswers[q.id];
+    delete state.readReveal[q.id];
+  });
+  render();
+};
 
 window.setTransUnit = (u) => { state.transUnit = u; render(); };
 window.setTransDir = (d) => { state.transDir = d; render(); };
@@ -1045,6 +1067,14 @@ window.toggleMasteredTrans = (id) => {
   if (idx >= 0) progress.masteredTrans.splice(idx, 1);
   else progress.masteredTrans.push(id);
   saveProgress();
+  render();
+};
+window.resetFilteredTrans = () => {
+  getFilteredTrans().forEach((item) => {
+    delete state.transUserInputs[item.id];
+    delete state.transShowHint[item.id];
+    delete state.transShowAnswer[item.id];
+  });
   render();
 };
 
