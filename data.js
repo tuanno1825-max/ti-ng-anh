@@ -100,11 +100,11 @@ const VOCAB_DATA = {
 };
 
 const MC_DATA = [
-  // ================= UNIT 4 (9 câu End-of-Course Revision tr. 55-57 + 6 câu luyện tập bám sát Unit 4) =================
+  // ================= UNIT 4 (25 câu nguyên văn Review Unit 4 - Self study) =================
   {
     id: 'u4-mc-1',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 42)',
+    source: 'Unit 4 - Câu 1',
     q: 'What term describes a single rectangular box in a spreadsheet?',
     vi: 'Thuật ngữ nào mô tả một ô hình chữ nhật đơn lẻ trong bảng tính?',
     options: ['row', 'column', 'cell', 'value'],
@@ -114,142 +114,242 @@ const MC_DATA = [
   {
     id: 'u4-mc-2',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 43)',
-    q: 'Which component is used to input drawings directly into a computer?',
-    vi: 'Thiết bị/thành phần nào được dùng để nhập trực tiếp bản vẽ vào máy tính?',
-    options: ['Spreadsheets', 'Stylus', 'NAS device', 'Microsoft Access'],
-    answer: 1,
-    explain: 'Stylus (bút cảm ứng, thường đi kèm bảng vẽ đồ họa) được dùng để nhập nét vẽ trực tiếp vào máy tính.'
+    source: 'Unit 4 - Câu 2',
+    q: 'What is the main function of a primary key in a database?',
+    vi: 'Chức năng chính của khóa chính (primary key) trong cơ sở dữ liệu là gì?',
+    options: ['To query the database', 'To store values', 'To uniquely identify records', 'To generate reports'],
+    answer: 2,
+    explain: 'Primary key (khóa chính) dùng để định danh duy nhất cho mỗi bản ghi (To uniquely identify records).'
   },
   {
     id: 'u4-mc-3',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 45)',
-    q: 'What describes a horizontal group of cells in a table?',
-    vi: 'Thuật ngữ nào mô tả một nhóm ô nằm theo chiều ngang trong bảng?',
-    options: ['column', 'row', 'formula', 'cell'],
+    source: 'Unit 4 - Câu 3',
+    q: 'Which component is used to input drawings directly into a computer?',
+    vi: 'Thiết bị/thành phần nào được dùng để nhập trực tiếp bản vẽ vào máy tính?',
+    options: ['Spreadsheets', 'Stylus', 'NAS device', 'Microsoft Access'],
     answer: 1,
-    explain: 'Row (hàng) là nhóm các ô xếp theo chiều ngang; Column (cột) là theo chiều dọc.'
+    explain: 'Stylus (bút cảm ứng) được dùng để nhập nét vẽ trực tiếp vào máy tính hoặc bảng vẽ đồ họa.'
   },
   {
     id: 'u4-mc-4',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 46)',
-    q: 'Which of these is essential for ensuring unique entries in a database?',
-    vi: 'Yếu tố nào sau đây thiết yếu để đảm bảo các mục nhập là duy nhất trong cơ sở dữ liệu?',
-    options: ['record', 'primary key', 'worksheet', 'retrieve a record'],
+    source: 'Unit 4 - Câu 4',
+    q: 'What is a vertical set of cells in a spreadsheet called?',
+    vi: 'Một tập hợp các ô xếp theo chiều dọc trong bảng tính được gọi là gì?',
+    options: ['row', 'column', 'cell', 'formula'],
     answer: 1,
-    explain: 'Primary key (khóa chính) là trường duy nhất giúp định danh mỗi bản ghi và không cho phép giá trị trùng lặp.'
+    explain: 'Column (cột) là nhóm các ô xếp theo chiều dọc (vertical); row (hàng) là theo chiều ngang.'
   },
   {
     id: 'u4-mc-5',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 52)',
-    q: 'What is necessary to protect sensitive data in a system?',
-    vi: 'Điều gì là cần thiết để bảo vệ dữ liệu nhạy cảm trong một hệ thống?',
-    options: ['setting permissions', 'unique records', 'deploy software', 'query the database'],
+    source: 'Unit 4 - Câu 5',
+    q: 'What term is used for a collection of formulas in a spreadsheet?',
+    vi: 'Thuật ngữ nào được dùng cho tập hợp nhiều công thức (số nhiều) trong bảng tính?',
+    options: ['formulae', 'value', 'record', 'primary key'],
     answer: 0,
-    explain: 'Setting permissions (cài đặt quyền truy cập) giới hạn ai được phép xem hoặc sửa dữ liệu nhạy cảm.'
+    explain: 'Formulae là dạng số nhiều của formula (công thức).'
   },
   {
     id: 'u4-mc-6',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 60)',
-    q: 'What device provides centralized storage accessible over a network?',
-    vi: 'Thiết bị nào cung cấp bộ nhớ lưu trữ tập trung có thể truy cập qua mạng?',
-    options: ['NAS device', 'Graphics tablet', 'Stylus', 'Formula'],
-    answer: 0,
-    explain: 'NAS (Network Attached Storage) là thiết bị lưu trữ gắn mạng dùng để chia sẻ tệp tập trung.'
+    source: 'Unit 4 - Câu 6',
+    q: 'What describes a horizontal group of cells in a table?',
+    vi: 'Thuật ngữ nào mô tả một nhóm ô nằm theo chiều ngang trong bảng?',
+    options: ['column', 'row', 'formula', 'cell'],
+    answer: 1,
+    explain: 'Row (hàng) là nhóm các ô xếp theo chiều ngang (horizontal).'
   },
   {
     id: 'u4-mc-7',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 63)',
-    q: 'What describes a single piece of data in a database table?',
-    vi: 'Từ nào mô tả một mẩu/mục dữ liệu đơn lẻ (một dòng) trong bảng cơ sở dữ liệu?',
-    options: ['cell', 'record', 'formula', 'function'],
+    source: 'Unit 4 - Câu 7',
+    q: 'Which of these is essential for ensuring unique entries in a database?',
+    vi: 'Yếu tố nào sau đây thiết yếu để đảm bảo các mục nhập là duy nhất trong cơ sở dữ liệu?',
+    options: ['record', 'primary key', 'worksheet', 'retrieve a record'],
     answer: 1,
-    explain: 'Trong bảng cơ sở dữ liệu (tr. 24 Matching: "A single entry or row in a database table"), mỗi dòng dữ liệu là một record (bản ghi).'
+    explain: 'Primary key (khóa chính) đảm bảo mỗi bản ghi là duy nhất và không trùng lặp.'
   },
   {
     id: 'u4-mc-8',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 64)',
-    q: 'Which term refers to a set of rules applied to calculate or manipulate data?',
-    vi: 'Thuật ngữ nào chỉ tập hợp quy tắc/biểu thức dùng để tính toán hoặc xử lý dữ liệu?',
-    options: ['report', 'formula', 'column', 'retrieve a record'],
+    source: 'Unit 4 - Câu 8',
+    q: 'Which action allows data to be requested from a database?',
+    vi: 'Hành động nào cho phép yêu cầu/trích xuất dữ liệu từ cơ sở dữ liệu?',
+    options: ['deploy software', 'query the database', 'record data', 'set permissions'],
     answer: 1,
-    explain: 'Formula (công thức) là biểu thức quy tắc dùng để tính toán hoặc xử lý dữ liệu trong bảng tính.'
+    explain: 'Query the database = truy vấn cơ sở dữ liệu để lấy hoặc lọc dữ liệu theo yêu cầu.'
   },
   {
     id: 'u4-mc-9',
     unit: 4,
-    source: 'End-of-Course Revision (Câu 65)',
-    q: 'Which action would you perform to access a specific record from a database?',
-    vi: 'Bạn sẽ thực hiện hành động nào để truy cập một bản ghi cụ thể từ cơ sở dữ liệu?',
-    options: ['Retrieve a record', 'Input data into a cell', 'Deploy software', 'Set permissions'],
+    source: 'Unit 4 - Câu 9',
+    q: 'What device provides centralized storage accessible over a network?',
+    vi: 'Thiết bị nào cung cấp bộ nhớ lưu trữ tập trung có thể truy cập qua mạng?',
+    options: ['NAS device', 'Graphics tablet', 'Stylus', 'Formula'],
     answer: 0,
-    explain: 'Retrieve a record nghĩa là lấy lại/truy xuất một bản ghi cụ thể từ cơ sở dữ liệu.'
+    explain: 'NAS (Network Attached Storage) là thiết bị lưu trữ gắn mạng dùng để lưu trữ tập trung và chia sẻ qua mạng.'
   },
   {
     id: 'u4-mc-10',
     unit: 4,
-    source: 'Luyện tập bổ sung Unit 4',
-    q: 'Which database object is typically used for entering data easily?',
-    vi: 'Đối tượng cơ sở dữ liệu nào thường được sử dụng để nhập dữ liệu một cách dễ dàng?',
-    options: ['form', 'report', 'column', 'worksheet'],
+    source: 'Unit 4 - Câu 10',
+    q: 'Which of the following best describes a function in a spreadsheet?',
+    vi: 'Mô tả nào sau đây đúng nhất về một hàm (function) trong bảng tính?',
+    options: ['a calculation based on inputs', 'a method for querying a database', 'a device for storing data', 'a record retrieval tool'],
     answer: 0,
-    explain: 'Theo Unit 4 (tr. 25): "forms for data input and reports for data presentation".'
+    explain: 'Function (hàm, như SUM, IF...) thực hiện phép tính dựa trên các giá trị đầu vào (a calculation based on inputs).'
   },
   {
     id: 'u4-mc-11',
     unit: 4,
-    source: 'Luyện tập bổ sung Unit 4',
-    q: 'A ________ is a computer program that lets you interact with your database.',
-    vi: '________ là một chương trình máy tính cho phép bạn tương tác với cơ sở dữ liệu của mình.',
-    options: ['DBMS', 'NAS', 'CAD', 'MCU'],
-    answer: 0,
-    explain: 'DBMS (Database Management System - Hệ quản trị CSDL) là phần mềm cho phép tương tác và quản lý CSDL.'
+    source: 'Unit 4 - Câu 11',
+    q: 'What term refers to the act of restricting or granting access to resources?',
+    vi: 'Thuật ngữ nào chỉ hành động giới hạn hoặc cấp quyền truy cập vào tài nguyên?',
+    options: ['function', 'primary key', 'setting permissions', 'formulae'],
+    answer: 2,
+    explain: 'Setting permissions (cài đặt quyền truy cập) dùng để cấp hoặc hạn chế quyền vào dữ liệu/tài nguyên.'
   },
   {
     id: 'u4-mc-12',
     unit: 4,
-    source: 'Luyện tập bổ sung Unit 4',
-    q: 'You can ________ the database to combine data from multiple tables and perform calculations.',
-    vi: 'Bạn có thể ________ cơ sở dữ liệu để kết hợp dữ liệu từ nhiều bảng và thực hiện các phép tính.',
-    options: ['query', 'deploy', 'backup', 'format'],
-    answer: 0,
-    explain: 'Query the database = truy vấn cơ sở dữ liệu.'
+    source: 'Unit 4 - Câu 12',
+    q: 'What is the purpose of deploying software?',
+    vi: 'Mục đích của việc triển khai phần mềm (deploying software) là gì?',
+    options: ['To input data into a worksheet', 'To enable a system or application to be used', 'To store data in a cell', 'To manage a database system'],
+    answer: 1,
+    explain: 'Deploying software là cài đặt và đưa hệ thống/ứng dụng vào sẵn sàng sử dụng (To enable a system or application to be used).'
   },
   {
     id: 'u4-mc-13',
     unit: 4,
-    source: 'Luyện tập bổ sung Unit 4',
-    q: 'A ________ is a vertical group of cells or a specific attribute in a database table.',
-    vi: '________ là một nhóm ô theo chiều dọc hoặc một thuộc tính cụ thể trong bảng cơ sở dữ liệu.',
-    options: ['row', 'column', 'record', 'stylus'],
+    source: 'Unit 4 - Câu 13',
+    q: 'What describes a single piece of data in a database table?',
+    vi: 'Từ nào mô tả một mẩu/mục dữ liệu đơn lẻ (một hàng) trong bảng cơ sở dữ liệu?',
+    options: ['cell', 'record', 'formula', 'function'],
     answer: 1,
-    explain: 'Column (cột) xếp theo chiều dọc; mỗi cột trong bảng CSDL tương ứng với một field (trường dữ liệu).'
+    explain: 'Trong bảng cơ sở dữ liệu, mỗi bản ghi (record) là một mục dữ liệu đơn lẻ.'
   },
   {
     id: 'u4-mc-14',
     unit: 4,
-    source: 'Luyện tập bổ sung Unit 4',
-    q: 'Which task belongs to systems administration?',
-    vi: 'Công việc nào sau đây thuộc về quản trị hệ thống?',
-    options: ['Deploying software', 'Drawing cartoons', 'Browsing social media', 'Buying groceries'],
-    answer: 0,
-    explain: 'Deploying software (triển khai phần mềm), cài quyền truy cập và sao lưu là nhiệm vụ của quản trị hệ thống.'
+    source: 'Unit 4 - Câu 14',
+    q: 'Which term refers to a set of rules applied to calculate or manipulate data?',
+    vi: 'Thuật ngữ nào chỉ một tập hợp quy tắc được áp dụng để tính toán hoặc xử lý dữ liệu?',
+    options: ['report', 'formula', 'column', 'retrieve a record'],
+    answer: 1,
+    explain: 'Formula (công thức) là biểu thức quy tắc dùng để tính toán hoặc xử lý dữ liệu.'
   },
   {
     id: 'u4-mc-15',
     unit: 4,
-    source: 'Luyện tập bổ sung Unit 4',
-    q: 'In a database, ________ are used for data presentation and printing summaries.',
-    vi: 'Trong cơ sở dữ liệu, ________ được dùng để trình bày dữ liệu và in các bản tóm tắt.',
-    options: ['reports', 'forms', 'fields', 'primary keys'],
+    source: 'Unit 4 - Câu 15',
+    q: 'What is required to retrieve specific data from a database?',
+    vi: 'Cần làm gì để lấy lại dữ liệu cụ thể từ cơ sở dữ liệu?',
+    options: ['NAS device', 'function', 'query the database', 'worksheet'],
+    answer: 2,
+    explain: 'Để lấy dữ liệu cụ thể từ CSDL, bạn cần truy vấn cơ sở dữ liệu (query the database).'
+  },
+  {
+    id: 'u4-mc-16',
+    unit: 4,
+    source: 'Unit 4 - Câu 16',
+    q: 'What is the primary purpose of a spreadsheet?',
+    vi: 'Mục đích chính của bảng tính (spreadsheet) là gì?',
+    options: ['To store data in a structured format', 'To retrieve records from a database', 'To deploy software', 'To set permissions'],
     answer: 0,
-    explain: 'Reports (báo cáo) dùng để trình bày, tổng hợp dữ liệu (data presentation).'
+    explain: 'Spreadsheet (bảng tính) dùng để lưu trữ và tổ chức dữ liệu theo định dạng có cấu trúc hàng/cột (structured format).'
+  },
+  {
+    id: 'u4-mc-17',
+    unit: 4,
+    source: 'Unit 4 - Câu 17',
+    q: 'What describes a collection of rows and columns in a spreadsheet?',
+    vi: 'Thuật ngữ nào mô tả một tập hợp gồm các hàng và cột trong bảng tính?',
+    options: ['record', 'worksheet', 'value', 'report'],
+    answer: 1,
+    explain: 'Worksheet (trang tính/bảng tính) là một lưới gồm nhiều hàng (rows) và cột (columns).'
+  },
+  {
+    id: 'u4-mc-18',
+    unit: 4,
+    source: 'Unit 4 - Câu 18',
+    q: 'Which device is typically used to interact with a graphics tablet?',
+    vi: 'Thiết bị nào thường được dùng để tương tác với bảng vẽ đồ họa (graphics tablet)?',
+    options: ['NAS device', 'Stylus', 'primary key', 'Microsoft Access'],
+    answer: 1,
+    explain: 'Stylus (bút cảm ứng) là bút chuyên dụng đi kèm với bảng vẽ đồ họa (graphics tablet).'
+  },
+  {
+    id: 'u4-mc-19',
+    unit: 4,
+    source: 'Unit 4 - Câu 19',
+    q: 'What is necessary to protect sensitive data in a system?',
+    vi: 'Điều gì là cần thiết để bảo vệ dữ liệu nhạy cảm trong một hệ thống?',
+    options: ['setting permissions', 'unique records', 'deploy software', 'query the database'],
+    answer: 0,
+    explain: 'Setting permissions (cài đặt quyền truy cập) giúp kiểm soát ai được xem/sửa dữ liệu nhạy cảm.'
+  },
+  {
+    id: 'u4-mc-20',
+    unit: 4,
+    source: 'Unit 4 - Câu 20',
+    q: 'Which of the following is a system for managing data in a relational format?',
+    vi: 'Hệ thống nào sau đây dùng để quản lý dữ liệu theo định dạng quan hệ?',
+    options: ['Database Management System (DBMS)', 'Stylus', 'Network attached storage', 'Function'],
+    answer: 0,
+    explain: 'DBMS (Hệ quản trị cơ sở dữ liệu) quản lý dữ liệu có cấu trúc/quan hệ.'
+  },
+  {
+    id: 'u4-mc-21',
+    unit: 4,
+    source: 'Unit 4 - Câu 21',
+    q: 'What is a common use for a NAS device in an office environment?',
+    vi: 'Công dụng phổ biến của thiết bị NAS trong môi trường văn phòng là gì?',
+    options: ['Storing and sharing large files across the network', 'Querying the database', 'Drawing and designing graphics', 'Deploying software'],
+    answer: 0,
+    explain: 'NAS dùng để lưu trữ và chia sẻ các tệp dung lượng lớn qua mạng nội bộ (Storing and sharing large files across the network).'
+  },
+  {
+    id: 'u4-mc-22',
+    unit: 4,
+    source: 'Unit 4 - Câu 22',
+    q: 'Which action would you perform to access a specific record from a database?',
+    vi: 'Bạn sẽ thực hiện hành động nào để truy cập một bản ghi cụ thể từ cơ sở dữ liệu?',
+    options: ['Retrieve a record', 'Deploy software', 'Input data into a cell', 'Set permissions'],
+    answer: 0,
+    explain: 'Retrieve a record = lấy lại/truy xuất một bản ghi cụ thể.'
+  },
+  {
+    id: 'u4-mc-23',
+    unit: 4,
+    source: 'Unit 4 - Câu 23',
+    q: 'What is used to perform complex calculations automatically in a spreadsheet?',
+    vi: 'Công cụ nào được dùng để thực hiện các phép tính phức tạp một cách tự động trong bảng tính?',
+    options: ['function', 'report', 'primary key', 'query the database'],
+    answer: 0,
+    explain: 'Function (hàm) thực hiện các phép tính phức tạp tự động trong bảng tính.'
+  },
+  {
+    id: 'u4-mc-24',
+    unit: 4,
+    source: 'Unit 4 - Câu 24',
+    q: 'Which software tool would you use to create and manage a relational database?',
+    vi: 'Công cụ phần mềm nào bạn sẽ dùng để tạo và quản lý cơ sở dữ liệu quan hệ?',
+    options: ['Microsoft Access', 'Graphics tablet', 'Stylus', 'Network attached storage'],
+    answer: 0,
+    explain: 'Microsoft Access là phần mềm quản trị cơ sở dữ liệu quan hệ (RDBMS) phổ biến trong bộ Microsoft Office.'
+  },
+  {
+    id: 'u4-mc-25',
+    unit: 4,
+    source: 'Unit 4 - Câu 25',
+    q: 'What describes the role of administration in a database system?',
+    vi: 'Mô tả nào đúng về vai trò của công tác quản trị (administration) trong hệ thống cơ sở dữ liệu?',
+    options: ['Managing user access and database structure', 'Creating formulas in a spreadsheet', 'Deploying software applications', 'Drawing with a stylus on a tablet'],
+    answer: 0,
+    explain: 'Administration trong hệ thống CSDL là quản lý quyền truy cập của người dùng và cấu trúc cơ sở dữ liệu.'
   },
 
   // ================= UNIT 5 (25 câu nguyên văn từ Seft study 1 full.pdf tr. 27-30) =================

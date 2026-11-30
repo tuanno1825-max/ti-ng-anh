@@ -200,7 +200,7 @@ function renderOverview() {
           <div>
             <span class="badge badge-indigo">PART 1</span>
             <h4 style="margin:8px 0 6px;font-size:1.1rem;">Grammar &amp; Vocabulary (Unit 4, 5, 6)</h4>
-            <p class="muted">65 câu Trắc nghiệm + 30 cặp Nối từ (Matching) từ Self-study, có giải thích và dịch nghĩa tiếng Việt.</p>
+            <p class="muted">${MC_DATA.length} câu Trắc nghiệm + 30 cặp Nối từ (Matching) từ Self-study, có giải thích và dịch nghĩa tiếng Việt.</p>
           </div>
           <span class="badge badge-green">Vào ôn Part 1 →</span>
         </div>
@@ -344,7 +344,7 @@ function renderPart1() {
         ${state.part1Mode === 'mc' ? `
           <div class="pill-group">
             <button class="pill-btn ${state.part1Unit === 'all' ? 'active' : ''}" onclick="setPart1Unit('all')">Tất cả (${MC_DATA.length})</button>
-            <button class="pill-btn ${state.part1Unit === 4 ? 'active' : ''}" onclick="setPart1Unit(4)">Unit 4 (15)</button>
+            <button class="pill-btn ${state.part1Unit === 4 ? 'active' : ''}" onclick="setPart1Unit(4)">Unit 4 (25)</button>
             <button class="pill-btn ${state.part1Unit === 5 ? 'active' : ''}" onclick="setPart1Unit(5)">Unit 5 (25)</button>
             <button class="pill-btn ${state.part1Unit === 6 ? 'active' : ''}" onclick="setPart1Unit(6)">Unit 6 (25)</button>
             <button class="btn btn-soft" onclick="shuffleMC()">🔀 Trộn câu</button>
@@ -358,11 +358,6 @@ function renderPart1() {
           </div>
         `}
       </div>
-      ${state.part1Unit === 4 && state.part1Mode === 'mc' ? `
-        <div class="translation-box" style="margin-top:0;">
-          ℹ️ <strong>Ghi chú Unit 4:</strong> Trong sách <em>Seft study 1 full.pdf</em> (tr. 23), mục Part 1 Multiple Choice bị trống không có câu hỏi, nên hệ thống đã tổng hợp <strong>9 câu chính thức từ End-of-Course Revision (tr. 55–57)</strong> + <strong>6 câu luyện tập bám sát từ vựng Unit 4</strong>.
-        </div>
-      ` : ''}
     </div>
   `;
 
