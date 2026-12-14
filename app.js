@@ -1,5 +1,6 @@
-// Ứng dụng Ôn Thi Tiếng Anh CNTT — Bài Kiểm Tra Số 2
+// Ứng dụng Ôn Thi Tiếng Anh CNTT — Trọn bộ Unit 1 - Unit 8
 
+const ALL_UNITS = [1, 2, 3, 4, 5, 6, 7, 8];
 const STORAGE_KEY = 'it_english_exam2_progress_v1';
 
 const defaultProgress = {
@@ -46,20 +47,22 @@ function saveProgress() {
 
 const state = {
   tab: 'overview',
-  vocabUnit: 4,
+  vocabUnit: 1,
   vocabMode: 'flashcard', // 'flashcard' | 'list'
   vocabSearch: '',
   flashIndex: 0,
   flashFlipped: false,
   part1Mode: 'mc', // 'mc' | 'matching'
-  part1Unit: 'all', // 'all' | 4 | 5 | 6
+  part1Unit: 'all', // 'all' | 1..8
+  mcOnlyRevision: false,
   mcOrder: null,
   mcLocalShowVi: {},
-  matchUnit: 4,
+  matchUnit: 1,
   matchSelectedTerm: null,
   matchMatchedIds: {},
   matchShuffledDefs: {},
   matchShowVi: {},
+  matchLastFeedback: null,
   part2Mode: 'cloze', // 'cloze' | 'read'
   clozeId: CLOZE_DATA[0].id,
   clozeUserInputs: {},
@@ -71,11 +74,21 @@ const state = {
   readQShowVi: {},
   readUserAnswers: {},
   readReveal: {},
-  transUnit: 'all', // 'all' | 3 | 4 | 5 | 6
+  transUnit: 'all', // 'all' | 1..8
   transDir: 'all', // 'all' | 'en-vi' | 'vi-en'
+  transOnlyRevision: false,
   transUserInputs: {},
   transShowHint: {},
   transShowAnswer: {},
+  revMode: 'cloze', // 'cloze' | 'matching'
+  revClozeId: 'cloze-u1-main',
+  revMatchKey: 'rev1', // 'rev1' | 'rev2' | 'rev3'
+  revMatchSelectedTerm: null,
+  revMatchMatchedIds: {},
+  revMatchShuffledDefs: {},
+  revMatchShowVi: {},
+  revMatchLastFeedback: null,
+  mockScope: 'all', // 'all' | '1-3' | '4-6' | '7-8'
   mock: null,
   mockTimerId: null
 };
@@ -144,19 +157,30 @@ function setActiveTab(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function renderFeedbackBlock({ isCorrect, statusHtml, viFull, explain }) {
+  return `
+    <div class="feedback-block ${isCorrect ? 'is-correct' : 'is-wrong'}">
+      <div class="feedback-status">${statusHtml}</div>
+      ${viFull ? `<div class="feedback-vi">🇻🇳 <strong>Dịch đủ câu:</strong> ${esc(viFull)}</div>` : ''}
+      ${explain ? `<div class="feedback-explain">💡 <strong>Giải thích:</strong> ${esc(explain)}</div>` : ''}
+    </div>
+  `;
+}
+
 // ==================== RENDER OVERVIEW ====================
 function renderOverview() {
   const totalVocab = Object.values(VOCAB_DATA).reduce((s, list) => s + list.length, 0);
-  const vocabPct = Math.round((progress.masteredVocab.length / totalVocab) * 100);
-  const mcPct = Math.round((progress.mcCorrect.length / MC_DATA.length) * 100);
-  const transPct = Math.round((progress.masteredTrans.length / TRANSLATION_DATA.length) * 100);
-  const clozePct = Math.round((progress.clozeSolved.length / CLOZE_DATA.length) * 100);
+  const totalMatching = Object.values(MATCHING_DATA).reduce((s, m) => s + m.pairs.length, 0);
+  const vocabPct = totalVocab ? Math.round((progress.masteredVocab.length / totalVocab) * 100) : 0;
+  const mcPct = MC_DATA.length ? Math.round((progress.mcCorrect.length / MC_DATA.length) * 100) : 0;
+  const transPct = TRANSLATION_DATA.length ? Math.round((progress.masteredTrans.length / TRANSLATION_DATA.length) * 100) : 0;
+  const clozePct = CLOZE_DATA.length ? Math.round((progress.clozeSolved.length / CLOZE_DATA.length) * 100) : 0;
 
   return `
     <section class="hero-banner">
       <div>
-        <h2>🎯 Chinh Phục Bài Kiểm Tra Số 2</h2>
-        <p>Tổng hợp đầy đủ <strong>Part 1 (Gram &amp; Vocab U4-5-6)</strong>, <strong>Part 2 (Cloze Test U4-5 &amp; Read and Answer)</strong> và <strong>Part 3 (40 câu Translation U3-4-5-6)</strong> kèm dịch tiếng Việt chi tiết từng câu.</p>
+        <h2>🎯 Chinh Phục Trọn Bộ Tiếng Anh CNTT (Unit 1 – Unit 8)</h2>
+        <p>Đầy đủ cả quyển Self-study: <strong>${totalVocab} Từ vựng</strong>, <strong>${MC_DATA.length} Trắc nghiệm</strong>, <strong>${totalMatching} cặp Nối từ</strong>, <strong>${CLOZE_DATA.length} bài Điền từ</strong>, <strong>${READ_ANSWER_DATA.length} bài Đọc hiểu</strong> và <strong>${TRANSLATION_DATA.length} câu Dịch</strong> — sau khi trả lời luôn hiện đủ câu dịch và giải thích chi tiết.</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn" style="background:#fff;color:#4f46e5;border:none;" onclick="setActiveTab('part1')">Bắt đầu ôn ngay →</button>
@@ -190,8 +214,8 @@ function renderOverview() {
     <div class="card">
       <div class="card-header">
         <div>
-          <h3 class="section-title">📋 Cấu trúc Bài Kiểm Tra Số 2 (Thứ 6 - 04/12/2026)</h3>
-          <p class="muted">Bấm vào từng phần để luyện tập trực tiếp</p>
+          <h3 class="section-title">📋 Cấu trúc Ôn tập Toàn bộ Giáo trình (Unit 1 – Unit 8)</h3>
+          <p class="muted">Bấm vào từng phần để luyện tập trực tiếp theo từng Unit</p>
         </div>
         <button class="btn" onclick="resetAllProgress()">🗑️ Đặt lại tiến độ</button>
       </div>
@@ -199,8 +223,8 @@ function renderOverview() {
         <div class="blueprint-card" onclick="setActiveTab('part1')">
           <div>
             <span class="badge badge-indigo">PART 1</span>
-            <h4 style="margin:8px 0 6px;font-size:1.1rem;">Grammar &amp; Vocabulary (Unit 4, 5, 6)</h4>
-            <p class="muted">${MC_DATA.length} câu Trắc nghiệm + 30 cặp Nối từ (Matching) từ Self-study, có giải thích và dịch nghĩa tiếng Việt.</p>
+            <h4 style="margin:8px 0 6px;font-size:1.1rem;">Grammar &amp; Vocabulary (Unit 1 – Unit 8)</h4>
+            <p class="muted">${MC_DATA.length} câu Trắc nghiệm + ${totalMatching} cặp Nối từ (Matching) từ Self-study, hiện dịch đủ câu &amp; giải thích lý do ngay sau khi chọn.</p>
           </div>
           <span class="badge badge-green">Vào ôn Part 1 →</span>
         </div>
@@ -209,7 +233,7 @@ function renderOverview() {
           <div>
             <span class="badge badge-amber">PART 2</span>
             <h4 style="margin:8px 0 6px;font-size:1.1rem;">Reading: Cloze Test &amp; Read and Answer</h4>
-            <p class="muted">4 bài điền từ Cloze Test (trọng tâm Unit 4 &amp; Unit 5 + bài mở rộng) và 3 bài Đọc hiểu chủ đề Giáo trình U4-5-6 song ngữ.</p>
+            <p class="muted">${CLOZE_DATA.length} bài điền từ Cloze Test (đủ Unit 1–8) kèm dịch từng đoạn &amp; giải thích từng ô trống, cộng ${READ_ANSWER_DATA.length} bài Đọc hiểu U4–U6.</p>
           </div>
           <span class="badge badge-green">Vào ôn Part 2 →</span>
         </div>
@@ -217,8 +241,8 @@ function renderOverview() {
         <div class="blueprint-card" onclick="setActiveTab('part3')">
           <div>
             <span class="badge badge-sky">PART 3</span>
-            <h4 style="margin:8px 0 6px;font-size:1.1rem;">Translation (Unit 3, 4, 5, 6)</h4>
-            <p class="muted">Trọn bộ 40 câu dịch nguyên văn (20 câu Anh → Việt, 20 câu Việt → Anh) kèm gợi ý từ khóa và đáp án chuẩn.</p>
+            <h4 style="margin:8px 0 6px;font-size:1.1rem;">Translation (Unit 1 – Unit 8)</h4>
+            <p class="muted">Trọn bộ ${TRANSLATION_DATA.length} câu dịch nguyên văn (40 câu Anh → Việt, 40 câu Việt → Anh) kèm gợi ý từ khóa và đáp án chuẩn.</p>
           </div>
           <span class="badge badge-green">Vào ôn Part 3 →</span>
         </div>
@@ -246,9 +270,9 @@ function renderVocab() {
     <div class="card">
       <div class="toolbar">
         <div class="pill-group">
-          ${[4, 5, 6].map((u) => `
+          ${ALL_UNITS.map((u) => `
             <button class="pill-btn ${state.vocabUnit === u ? 'active' : ''}" onclick="switchVocabUnit(${u})">
-              Unit ${u} (${VOCAB_DATA[u].length} từ)
+              Unit ${u} (${(VOCAB_DATA[u] || []).length} từ)
             </button>
           `).join('')}
         </div>
@@ -318,6 +342,9 @@ function renderVocab() {
 // ==================== RENDER PART 1: GRAM & VOCAB ====================
 function getFilteredMC() {
   let list = state.part1Unit === 'all' ? [...MC_DATA] : MC_DATA.filter((q) => q.unit === state.part1Unit);
+  if (state.mcOnlyRevision) {
+    list = list.filter((q) => Boolean(q.inRevision));
+  }
   if (state.mcOrder) {
     const map = new Map(list.map((q) => [q.id, q]));
     list = state.mcOrder.map((id) => map.get(id)).filter(Boolean);
@@ -344,17 +371,20 @@ function renderPart1() {
         ${state.part1Mode === 'mc' ? `
           <div class="pill-group">
             <button class="pill-btn ${state.part1Unit === 'all' ? 'active' : ''}" onclick="setPart1Unit('all')">Tất cả (${MC_DATA.length})</button>
-            <button class="pill-btn ${state.part1Unit === 4 ? 'active' : ''}" onclick="setPart1Unit(4)">Unit 4 (25)</button>
-            <button class="pill-btn ${state.part1Unit === 5 ? 'active' : ''}" onclick="setPart1Unit(5)">Unit 5 (25)</button>
-            <button class="pill-btn ${state.part1Unit === 6 ? 'active' : ''}" onclick="setPart1Unit(6)">Unit 6 (25)</button>
+            ${ALL_UNITS.map((u) => {
+              const cnt = MC_DATA.filter((q) => q.unit === u).length;
+              return `<button class="pill-btn ${state.part1Unit === u ? 'active' : ''}" onclick="setPart1Unit(${u})">Unit ${u} (${cnt})</button>`;
+            }).join('')}
+            <button class="pill-btn rev-pill ${state.mcOnlyRevision ? 'active' : ''}" onclick="toggleMcRevision()">⭐ Chỉ câu cuối sách (${MC_DATA.filter((q) => q.inRevision).length})</button>
             <button class="btn btn-soft" onclick="shuffleMC()">🔀 Trộn câu</button>
             <button class="btn" onclick="resetMC()">🔄 Làm lại</button>
           </div>
         ` : `
           <div class="pill-group">
-            ${[4, 5, 6].map((u) => `
-              <button class="pill-btn ${state.matchUnit === u ? 'active' : ''}" onclick="setMatchUnit(${u})">Matching Unit ${u}</button>
-            `).join('')}
+            ${ALL_UNITS.map((u) => {
+              const revCnt = MATCHING_DATA[u].pairs.filter((p) => p.inRevision).length;
+              return `<button class="pill-btn ${state.matchUnit === u ? 'active' : ''}" onclick="setMatchUnit(${u})">Matching Unit ${u}${revCnt ? ` • ⭐${revCnt}` : ''}</button>`;
+            }).join('')}
           </div>
         `}
       </div>
@@ -367,12 +397,18 @@ function renderPart1() {
       const chosen = progress.mcAttempts[item.id];
       const hasAnswered = chosen !== undefined;
       const showVi = state.mcLocalShowVi[item.id] !== undefined ? state.mcLocalShowVi[item.id] : progress.showTranslation;
+      const statusHtml = hasAnswered
+        ? (chosen === item.answer
+            ? `✅ <strong>Chính xác!</strong> Đáp án đúng là <strong>${letters[item.answer]}. ${esc(item.options[item.answer])}</strong>`
+            : `❌ <strong>Chưa đúng.</strong> Bạn chọn <strong>${letters[chosen]}. ${esc(item.options[chosen])}</strong> — Đáp án đúng là <strong>${letters[item.answer]}. ${esc(item.options[item.answer])}</strong>.`)
+        : '';
       return `
-        <div class="question-card" id="qcard-${item.id}">
+        <div class="question-card ${item.inRevision ? 'is-revision' : ''}" id="qcard-${item.id}">
           <div class="question-meta">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <span class="badge badge-indigo">Câu ${idx + 1}</span>
               <span class="badge badge-sky">Unit ${item.unit}</span>
+              ${item.inRevision ? `<span class="badge badge-rev">⭐ Cuối sách • ${esc(item.revisionRef)}</span>` : ''}
               <span class="muted" style="font-size:0.82rem;">${esc(item.source)}</span>
             </div>
             <button class="btn" style="padding:5px 10px;font-size:0.8rem;" onclick="toggleQuestionVi('${item.id}')">
@@ -380,7 +416,7 @@ function renderPart1() {
             </button>
           </div>
           <div class="question-text">${esc(item.q)}</div>
-          ${showVi ? `<div class="translation-box">🇻🇳 <strong>Dịch:</strong> ${esc(item.vi)}</div>` : ''}
+          ${showVi && !hasAnswered ? `<div class="translation-box">🇻🇳 <strong>Dịch gợi ý:</strong> ${esc(item.vi)}</div>` : ''}
           <div class="options-grid">
             ${item.options.map((opt, oi) => {
               let cls = 'option-btn';
@@ -396,12 +432,12 @@ function renderPart1() {
               `;
             }).join('')}
           </div>
-          ${hasAnswered ? `
-            <div class="explain-box">
-              ${chosen === item.answer ? '✅ <strong>Chính xác!</strong>' : `❌ <strong>Chưa đúng.</strong> Đáp án đúng là <strong>${letters[item.answer]}. ${esc(item.options[item.answer])}</strong>.`}
-              ${esc(item.explain)}
-            </div>
-          ` : ''}
+          ${hasAnswered ? renderFeedbackBlock({
+            isCorrect: chosen === item.answer,
+            statusHtml,
+            viFull: item.viFull || item.vi,
+            explain: item.explain
+          }) : ''}
         </div>
       `;
     }).join('');
@@ -412,6 +448,7 @@ function renderPart1() {
     const matchedSet = new Set(state.matchMatchedIds[u] || []);
     const defs = state.matchShuffledDefs[u];
     const showMatchVi = state.matchShowVi[u] !== undefined ? state.matchShowVi[u] : progress.showTranslation;
+    const fb = state.matchLastFeedback && state.matchLastFeedback.unit === u ? state.matchLastFeedback : null;
 
     content += `
       <div class="card">
@@ -426,14 +463,26 @@ function renderPart1() {
           </div>
         </div>
 
+        ${fb ? `<div style="margin-bottom:14px;">${renderFeedbackBlock({
+          isCorrect: fb.correct,
+          statusHtml: fb.correct
+            ? `✅ <strong>Khớp chính xác!</strong> ${esc(fb.term)} ↔ ${esc(fb.def)}`
+            : `❌ <strong>Chưa khớp!</strong> Định nghĩa đúng của <strong>${esc(fb.term)}</strong> là: "${esc(fb.def)}"`,
+          viFull: `${fb.term} (${fb.termVi}): ${fb.defVi}`,
+          explain: fb.explain
+        })}</div>` : ''}
+
         <div class="matching-layout">
           <div class="match-col">
             ${data.pairs.map((p, i) => {
               const isMatched = matchedSet.has(p.id);
               const isActive = state.matchSelectedTerm === p.id;
               return `
-                <button class="match-card ${isMatched ? 'matched' : ''} ${isActive ? 'active' : ''}" ${isMatched ? 'disabled' : ''} onclick="selectMatchTerm('${p.id}')">
-                  <strong>${i + 1}. ${esc(p.term)}</strong>
+                <button class="match-card ${p.inRevision ? 'is-revision' : ''} ${isMatched ? 'matched' : ''} ${isActive ? 'active' : ''}" ${isMatched ? 'disabled' : ''} onclick="selectMatchTerm('${p.id}')">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong>${i + 1}. ${esc(p.term)}</strong>
+                    ${p.inRevision ? `<span class="badge badge-rev">⭐ ${esc(p.revisionRef)}</span>` : ''}
+                  </div>
                   ${showMatchVi ? `<div class="muted" style="font-size:0.83rem;margin-top:2px;">🇻🇳 ${esc(p.termVi)}</div>` : ''}
                 </button>
               `;
@@ -479,13 +528,96 @@ function renderClozeParagraph(para, cloze) {
   });
 }
 
+function renderClozeExplanations(cloze, inputs) {
+  if (!cloze.explanations) return '';
+  const items = [];
+  for (let i = 1; i <= 10; i++) {
+    const userVal = (inputs[i] || '').trim();
+    const rightAns = cloze.answers[i];
+    const isCorrect = userVal.toLowerCase() === rightAns.toLowerCase();
+    const ex = cloze.explanations[i] || {};
+    items.push(`
+      <div class="cloze-explain-item ${isCorrect ? 'is-correct' : 'is-wrong'}">
+        <div class="cloze-explain-head">
+          <span>${isCorrect ? '✅' : '❌'} Ô (${i}): Đáp án đúng là <strong>${esc(rightAns)}</strong></span>
+          ${!isCorrect ? `<span class="muted" style="font-weight:500;">(Bạn chọn: ${userVal ? esc(userVal) : 'chưa điền'})</span>` : ''}
+        </div>
+        ${ex.viFull ? `<div class="feedback-vi">🇻🇳 <strong>Dịch đủ câu:</strong> ${esc(ex.viFull)}</div>` : ''}
+        ${ex.explain ? `<div class="feedback-explain">💡 <strong>Giải thích:</strong> ${esc(ex.explain)}</div>` : ''}
+      </div>
+    `);
+  }
+  return `
+    <div class="cloze-explain-list">
+      <h4 style="margin:6px 0 2px;">📚 Dịch đủ câu &amp; Giải thích chi tiết từng ô trống (1–10)</h4>
+      ${items.join('')}
+    </div>
+  `;
+}
+
+function renderClozeCardBody(cloze) {
+  const inputs = state.clozeUserInputs[cloze.id] || {};
+  const usedWords = new Set(Object.values(inputs).filter(Boolean));
+  const checked = Boolean(state.clozeChecked[cloze.id]);
+  const showVi = checked || (state.clozeShowVi[cloze.id] !== undefined ? state.clozeShowVi[cloze.id] : progress.showTranslation);
+  let score = 0;
+  if (checked) {
+    for (let i = 1; i <= 10; i++) {
+      if ((inputs[i] || '').toLowerCase() === cloze.answers[i].toLowerCase()) score++;
+    }
+  }
+
+  return `
+    <div class="card-header">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-amber">${esc(cloze.badge)}</span>
+          ${cloze.inRevision ? `<span class="badge badge-rev">⭐ Ôn cuối sách • ${esc(cloze.revisionRef)}</span>` : ''}
+        </div>
+        <h3 class="section-title" style="margin-top:6px;">${esc(cloze.title)}</h3>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="toggleClozeVi('${cloze.id}')">${showVi ? '🙈 Ẩn dịch' : '🌐 Hiện dịch TV'}</button>
+        <button class="btn btn-soft" onclick="fillClozeAnswers('${cloze.id}')">👀 Hiện đáp án</button>
+        <button class="btn" onclick="resetCloze('${cloze.id}')">🔄 Làm lại</button>
+        <button class="btn btn-primary" onclick="checkCloze('${cloze.id}')">✅ Chấm điểm</button>
+      </div>
+    </div>
+
+    ${cloze.note ? `<div class="translation-box" style="margin-bottom:14px;">ℹ️ ${esc(cloze.note)}</div>` : ''}
+
+    <div class="word-bank">
+      <strong style="width:100%;font-size:0.86rem;color:var(--primary);">📦 Kho từ gợi ý (bấm chọn 1 từ rồi bấm vào ô trống hoặc chọn trực tiếp trong danh sách thả xuống):</strong>
+      ${cloze.wordBank.map((w) => `
+        <button class="bank-chip ${state.clozeActiveBankWord === w ? 'selected' : ''} ${usedWords.has(w) ? 'used' : ''}" onclick="pickBankWord('${esc(w)}')">${esc(w)}</button>
+      `).join('')}
+    </div>
+
+    ${checked ? `
+      <div class="explain-box" style="margin-bottom:14px;">
+        🎯 <strong>Kết quả: ${score}/10 câu đúng!</strong>
+        ${score < 10 ? ' Các ô màu đỏ là chỗ điền chưa khớp — xem phần dịch đủ câu và giải thích chi tiết từng ô ngay bên dưới.' : ' Xuất sắc, bạn đã hoàn thành chính xác 100%!'}
+      </div>
+    ` : ''}
+
+    ${cloze.paragraphs.map((p) => `
+      <div class="cloze-paragraph">
+        <div>${renderClozeParagraph(p, cloze)}</div>
+        ${showVi ? `<div class="translation-box" style="margin-top:10px;margin-bottom:0;line-height:1.6;">🇻🇳 <strong>Dịch đoạn:</strong> ${esc(p.vi)}</div>` : ''}
+      </div>
+    `).join('')}
+
+    ${checked ? renderClozeExplanations(cloze, inputs) : ''}
+  `;
+}
+
 function renderPart2() {
   let html = `
     <div class="card">
       <div class="toolbar">
         <div class="pill-group">
-          <button class="pill-btn ${state.part2Mode === 'cloze' ? 'active' : ''}" onclick="setPart2Mode('cloze')">🧩 Cloze Test (Unit 4 &amp; 5 + mở rộng)</button>
-          <button class="pill-btn ${state.part2Mode === 'read' ? 'active' : ''}" onclick="setPart2Mode('read')">📄 Read and Answer (Giáo trình U4–U6)</button>
+          <button class="pill-btn ${state.part2Mode === 'cloze' ? 'active' : ''}" onclick="setPart2Mode('cloze')">🧩 Cloze Test (Unit 1–8 • ${CLOZE_DATA.length} bài)</button>
+          <button class="pill-btn ${state.part2Mode === 'read' ? 'active' : ''}" onclick="setPart2Mode('read')">📄 Read and Answer (U4–U6 • ${READ_ANSWER_DATA.length} bài)</button>
         </div>
       </div>
     </div>
@@ -493,62 +625,16 @@ function renderPart2() {
 
   if (state.part2Mode === 'cloze') {
     const cloze = CLOZE_DATA.find((c) => c.id === state.clozeId) || CLOZE_DATA[0];
-    const inputs = state.clozeUserInputs[cloze.id] || {};
-    const usedWords = new Set(Object.values(inputs).filter(Boolean));
-    const checked = Boolean(state.clozeChecked[cloze.id]);
-    const showVi = state.clozeShowVi[cloze.id] !== undefined ? state.clozeShowVi[cloze.id] : progress.showTranslation;
-    let score = 0;
-    if (checked) {
-      for (let i = 1; i <= 10; i++) {
-        if ((inputs[i] || '').toLowerCase() === cloze.answers[i].toLowerCase()) score++;
-      }
-    }
-
     html += `
       <div class="card">
         <div class="pill-group" style="margin-bottom:14px;">
           ${CLOZE_DATA.map((c) => `
-            <button class="pill-btn ${c.id === cloze.id ? 'active' : ''}" onclick="selectCloze('${c.id}')">
-              Unit ${c.unit}: ${esc(c.title)}
+            <button class="pill-btn ${c.inRevision ? 'rev-pill' : ''} ${c.id === cloze.id ? 'active' : ''}" onclick="selectCloze('${c.id}')">
+              ${c.inRevision ? '⭐ ' : ''}Unit ${c.unit}: ${esc(c.title)}
             </button>
           `).join('')}
         </div>
-
-        <div class="card-header">
-          <div>
-            <span class="badge badge-amber">${esc(cloze.badge)}</span>
-            <h3 class="section-title" style="margin-top:6px;">${esc(cloze.title)}</h3>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" onclick="toggleClozeVi('${cloze.id}')">${showVi ? '🙈 Ẩn dịch' : '🌐 Hiện dịch TV'}</button>
-            <button class="btn btn-soft" onclick="fillClozeAnswers('${cloze.id}')">👀 Hiện đáp án</button>
-            <button class="btn" onclick="resetCloze('${cloze.id}')">🔄 Làm lại</button>
-            <button class="btn btn-primary" onclick="checkCloze('${cloze.id}')">✅ Chấm điểm</button>
-          </div>
-        </div>
-
-        ${cloze.note ? `<div class="translation-box" style="margin-bottom:14px;">ℹ️ ${esc(cloze.note)}</div>` : ''}
-
-        <div class="word-bank">
-          <strong style="width:100%;font-size:0.86rem;color:var(--primary);">📦 Kho từ gợi ý (bấm chọn 1 từ rồi bấm vào ô trống hoặc chọn trực tiếp trong danh sách thả xuống):</strong>
-          ${cloze.wordBank.map((w) => `
-            <button class="bank-chip ${state.clozeActiveBankWord === w ? 'selected' : ''} ${usedWords.has(w) ? 'used' : ''}" onclick="pickBankWord('${esc(w)}')">${esc(w)}</button>
-          `).join('')}
-        </div>
-
-        ${checked ? `
-          <div class="explain-box" style="margin-bottom:14px;">
-            🎯 <strong>Kết quả: ${score}/10 câu đúng!</strong>
-            ${score < 10 ? ' Các ô màu đỏ là chỗ điền chưa khớp — bạn có thể sửa lại hoặc bấm "Hiện đáp án".' : ' Xuất sắc, bạn đã hoàn thành chính xác 100%!'}
-          </div>
-        ` : ''}
-
-        ${cloze.paragraphs.map((p) => `
-          <div class="cloze-paragraph">
-            <div>${renderClozeParagraph(p, cloze)}</div>
-            ${showVi ? `<div class="translation-box" style="margin-top:10px;margin-bottom:0;line-height:1.6;">🇻🇳 ${esc(p.vi)}</div>` : ''}
-          </div>
-        `).join('')}
+        ${renderClozeCardBody(cloze)}
       </div>
     `;
   } else {
@@ -630,7 +716,8 @@ function getFilteredTrans() {
   return TRANSLATION_DATA.filter((item) => {
     const matchUnit = state.transUnit === 'all' || item.unit === state.transUnit;
     const matchDir = state.transDir === 'all' || item.dir === state.transDir;
-    return matchUnit && matchDir;
+    const matchRev = !state.transOnlyRevision || Boolean(item.inRevision);
+    return matchUnit && matchDir && matchRev;
   });
 }
 
@@ -640,10 +727,12 @@ function renderPart3() {
     <div class="card">
       <div class="toolbar">
         <div class="pill-group">
-          <button class="pill-btn ${state.transUnit === 'all' ? 'active' : ''}" onclick="setTransUnit('all')">Tất cả (40 câu)</button>
-          ${[3, 4, 5, 6].map((u) => `
-            <button class="pill-btn ${state.transUnit === u ? 'active' : ''}" onclick="setTransUnit(${u})">Unit ${u} (10)</button>
-          `).join('')}
+          <button class="pill-btn ${state.transUnit === 'all' ? 'active' : ''}" onclick="setTransUnit('all')">Tất cả (${TRANSLATION_DATA.length} câu)</button>
+          ${ALL_UNITS.map((u) => {
+            const cnt = TRANSLATION_DATA.filter((t) => t.unit === u).length;
+            return `<button class="pill-btn ${state.transUnit === u ? 'active' : ''}" onclick="setTransUnit(${u})">Unit ${u} (${cnt})</button>`;
+          }).join('')}
+          <button class="pill-btn rev-pill ${state.transOnlyRevision ? 'active' : ''}" onclick="toggleTransRevision()">⭐ Chỉ câu cuối sách (${TRANSLATION_DATA.filter((t) => t.inRevision).length})</button>
         </div>
         <div class="pill-group">
           <button class="pill-btn ${state.transDir === 'all' ? 'active' : ''}" onclick="setTransDir('all')">Cả 2 chiều</button>
@@ -661,11 +750,12 @@ function renderPart3() {
       const isMastered = progress.masteredTrans.includes(item.id);
 
       return `
-        <div class="question-card">
+        <div class="question-card ${item.inRevision ? 'is-revision' : ''}">
           <div class="question-meta">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <span class="badge badge-indigo">Câu ${idx + 1}</span>
               <span class="badge ${item.dir === 'en-vi' ? 'badge-sky' : 'badge-amber'}">${item.dir === 'en-vi' ? 'Anh → Việt' : 'Việt → Anh'}</span>
+              ${item.inRevision ? `<span class="badge badge-rev">⭐ Cuối sách • ${esc(item.revisionRef)}</span>` : ''}
               <span class="muted" style="font-size:0.84rem;">${esc(item.source)}</span>
             </div>
             <button class="btn ${isMastered ? 'btn-success' : ''}" style="padding:5px 10px;font-size:0.8rem;" onclick="toggleMasteredTrans('${item.id}')">
@@ -702,15 +792,153 @@ function renderPart3() {
   `;
 }
 
+// ==================== RENDER END-OF-COURSE REVISION TAB ====================
+function initRevMatchShuffled(key) {
+  if (!state.revMatchShuffledDefs[key]) {
+    const pairs = REVISION_MATCHING_DATA[key].pairs;
+    state.revMatchShuffledDefs[key] = shuffleArray(pairs.map((p) => ({ id: p.id, def: p.def, defVi: p.defVi })));
+  }
+}
+
+function renderRevision() {
+  const revClozeList = CLOZE_DATA
+    .filter((c) => c.inRevision)
+    .sort((a, b) => (a.revisionOrder || 99) - (b.revisionOrder || 99));
+
+  let html = `
+    <div class="card">
+      <div class="card-header" style="margin-bottom:12px;">
+        <div>
+          <span class="badge badge-rev">⭐ END-OF-COURSE REVISION (TRANG 59–63)</span>
+          <h3 class="section-title" style="margin-top:6px;">Tổng hợp Bài Đục Lỗ &amp; Bài Nối Cuối Sách</h3>
+          <p class="muted">Luyện tập đúng thứ tự 4 bài Đục lỗ và 3 bảng Nối từ trộn cuối sách, có dịch đủ câu và giải thích chi tiết.</p>
+        </div>
+      </div>
+      <div class="pill-group">
+        <button class="pill-btn ${state.revMode === 'cloze' ? 'active' : ''}" onclick="setRevMode('cloze')">🧩 Bài đục lỗ cuối sách (4 bài)</button>
+        <button class="pill-btn ${state.revMode === 'matching' ? 'active' : ''}" onclick="setRevMode('matching')">🔗 Bài nối cuối sách (3 bảng • 30 cặp)</button>
+      </div>
+    </div>
+  `;
+
+  if (state.revMode === 'cloze') {
+    const cloze = revClozeList.find((c) => c.id === state.revClozeId) || revClozeList[0];
+    html += `
+      <div class="card">
+        <div class="pill-group" style="margin-bottom:14px;">
+          ${revClozeList.map((c) => `
+            <button class="pill-btn rev-pill ${c.id === cloze.id ? 'active' : ''}" onclick="selectRevCloze('${c.id}')">
+              ⭐ Passage ${c.revisionOrder}: ${esc(c.title)} (U${c.unit})
+            </button>
+          `).join('')}
+        </div>
+        ${renderClozeCardBody(cloze)}
+      </div>
+    `;
+  } else {
+    const key = state.revMatchKey;
+    initRevMatchShuffled(key);
+    const data = REVISION_MATCHING_DATA[key];
+    const matchedSet = new Set(state.revMatchMatchedIds[key] || []);
+    const defs = state.revMatchShuffledDefs[key];
+    const showMatchVi = state.revMatchShowVi[key] !== undefined ? state.revMatchShowVi[key] : progress.showTranslation;
+    const fb = state.revMatchLastFeedback && state.revMatchLastFeedback.key === key ? state.revMatchLastFeedback : null;
+
+    const revTabs = [
+      { key: 'rev1', label: '⭐ Matching 1 (Tr. 61–62)' },
+      { key: 'rev2', label: '⭐ Matching 2 (Tr. 62)' },
+      { key: 'rev3', label: '⭐ Matching 3 (Tr. 63)' }
+    ];
+
+    html += `
+      <div class="card">
+        <div class="pill-group" style="margin-bottom:14px;">
+          ${revTabs.map((t) => `
+            <button class="pill-btn rev-pill ${key === t.key ? 'active' : ''}" onclick="setRevMatchKey('${t.key}')">${t.label}</button>
+          `).join('')}
+        </div>
+
+        <div class="card-header">
+          <div>
+            <h3 class="section-title">${esc(data.title)}</h3>
+            <p class="muted">Chọn 1 thuật ngữ bên trái, sau đó chọn định nghĩa tương ứng bên phải (${matchedSet.size}/${data.pairs.length} cặp đúng).</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="toggleRevMatchVi('${key}')">${showMatchVi ? '🙈 Ẩn dịch' : '🌐 Hiện dịch'}</button>
+            <button class="btn" onclick="resetRevMatching('${key}')">🔄 Chơi lại bảng này</button>
+          </div>
+        </div>
+
+        ${data.note ? `<div class="translation-box" style="margin-bottom:14px;">ℹ️ ${esc(data.note)}</div>` : ''}
+
+        ${fb ? `<div style="margin-bottom:14px;">${renderFeedbackBlock({
+          isCorrect: fb.correct,
+          statusHtml: fb.correct
+            ? `✅ <strong>Khớp chính xác!</strong> ${esc(fb.term)} ↔ ${esc(fb.def)}`
+            : `❌ <strong>Chưa khớp!</strong> Định nghĩa đúng của <strong>${esc(fb.term)}</strong> là: "${esc(fb.def)}"`,
+          viFull: `${fb.term} (${fb.termVi}): ${fb.defVi}`,
+          explain: fb.explain
+        })}</div>` : ''}
+
+        <div class="matching-layout">
+          <div class="match-col">
+            ${data.pairs.map((p, i) => {
+              const isMatched = matchedSet.has(p.id);
+              const isActive = state.revMatchSelectedTerm === p.id;
+              return `
+                <button class="match-card is-revision ${isMatched ? 'matched' : ''} ${isActive ? 'active' : ''}" ${isMatched ? 'disabled' : ''} onclick="selectRevMatchTerm('${p.id}')">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong>${i + 1}. ${esc(p.term)}</strong>
+                    <span class="badge badge-sky">Unit ${p.unit}</span>
+                  </div>
+                  ${showMatchVi ? `<div class="muted" style="font-size:0.83rem;margin-top:2px;">🇻🇳 ${esc(p.termVi)}</div>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="match-col">
+            ${defs.map((d) => {
+              const isMatched = matchedSet.has(d.id);
+              return `
+                <button id="rmdef-${d.id}" class="match-card ${isMatched ? 'matched' : ''}" ${isMatched ? 'disabled' : ''} onclick="selectRevMatchDef('${d.id}')">
+                  <div>${esc(d.def)}</div>
+                  ${showMatchVi ? `<div class="muted" style="font-size:0.83rem;margin-top:3px;">🇻🇳 ${esc(d.defVi)}</div>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return html;
+}
+
 // ==================== RENDER MOCK EXAM ====================
+function getScopeUnits(scope) {
+  if (scope === '1-3') return [1, 2, 3];
+  if (scope === '4-6') return [4, 5, 6];
+  if (scope === '7-8') return [7, 8];
+  return ALL_UNITS;
+}
+
 function startMockExam() {
   if (state.mockTimerId) clearInterval(state.mockTimerId);
-  const mcSample = shuffleArray(MC_DATA).slice(0, 15);
-  const clozeSample = shuffleArray(CLOZE_DATA.filter((c) => c.unit === 4 || c.unit === 5))[0];
-  const readSample = shuffleArray(READ_ANSWER_DATA)[0];
-  const transSample = shuffleArray(TRANSLATION_DATA).slice(0, 4);
+  const units = getScopeUnits(state.mockScope);
+  const unitSet = new Set(units);
+  const mcPool = MC_DATA.filter((q) => unitSet.has(q.unit));
+  const clozePool = CLOZE_DATA.filter((c) => unitSet.has(c.unit));
+  const readPool = READ_ANSWER_DATA.filter((r) => unitSet.has(r.unit));
+  const transPool = TRANSLATION_DATA.filter((t) => unitSet.has(t.unit));
+
+  const mcSample = shuffleArray(mcPool.length ? mcPool : MC_DATA).slice(0, 15);
+  const clozeSample = shuffleArray(clozePool.length ? clozePool : CLOZE_DATA)[0];
+  const readSample = shuffleArray(readPool.length ? readPool : READ_ANSWER_DATA)[0];
+  const transSample = shuffleArray(transPool.length ? transPool : TRANSLATION_DATA).slice(0, 4);
 
   state.mock = {
+    scope: state.mockScope,
     mc: mcSample,
     mcAnswers: {},
     showVi: {},
@@ -754,16 +982,27 @@ function submitMockExam() {
 
 function renderMock() {
   if (!state.mock) {
+    const scopeOptions = [
+      { id: 'all', label: '🌐 Cả quyển (Unit 1–8)' },
+      { id: '1-3', label: '📘 Học kỳ đầu (Unit 1–3)' },
+      { id: '4-6', label: '📗 Giữa kỳ (Unit 4–6)' },
+      { id: '7-8', label: '📙 Cuối kỳ (Unit 7–8)' }
+    ];
     return `
       <div class="card" style="text-align:center;padding:38px 20px;">
         <div style="font-size:3rem;margin-bottom:10px;">⏱️</div>
-        <h2 class="section-title">Đề Thi Thử Bài Kiểm Tra Số 2</h2>
-        <p class="muted" style="max-width:600px;margin:10px auto 20px;">
-          Hệ thống sẽ rút ngẫu nhiên một đề thi mô phỏng cấu trúc chuẩn (45 phút):<br/>
-          • <strong>Part 1:</strong> 15 câu Trắc nghiệm (Unit 4, 5, 6)<br/>
-          • <strong>Part 2:</strong> 1 bài Cloze Test (Unit 4 hoặc 5) + 1 bài Read &amp; Answer<br/>
-          • <strong>Part 3:</strong> 4 câu Dịch (Unit 3, 4, 5, 6)
+        <h2 class="section-title">Đề Thi Thử Tổng Hợp (Unit 1 – Unit 8)</h2>
+        <p class="muted" style="max-width:620px;margin:10px auto 18px;">
+          Chọn phạm vi ôn tập rồi hệ thống sẽ rút ngẫu nhiên một đề thi mô phỏng cấu trúc chuẩn (45 phút):<br/>
+          • <strong>Part 1:</strong> 15 câu Trắc nghiệm<br/>
+          • <strong>Part 2:</strong> 1 bài Cloze Test + 1 bài Read &amp; Answer<br/>
+          • <strong>Part 3:</strong> 4 câu Dịch (Anh ↔ Việt)
         </p>
+        <div class="pill-group" style="justify-content:center;margin-bottom:22px;">
+          ${scopeOptions.map((s) => `
+            <button class="pill-btn ${state.mockScope === s.id ? 'active' : ''}" onclick="setMockScope('${s.id}')">${s.label}</button>
+          `).join('')}
+        </div>
         <button class="btn btn-primary" style="padding:12px 24px;font-size:1rem;" onclick="startMockExam()">🚀 Bắt đầu làm bài thi thử</button>
       </div>
     `;
@@ -804,9 +1043,12 @@ function renderMock() {
     ${m.mc.map((q, idx) => {
       const qShowVi = m.submitted || (m.showVi && m.showVi[q.id] !== undefined ? m.showVi[q.id] : progress.showTranslation);
       return `
-      <div class="question-card">
+      <div class="question-card ${q.inRevision ? 'is-revision' : ''}">
         <div class="question-meta">
-          <span class="badge badge-indigo">Câu ${idx + 1} (Unit ${q.unit})</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge badge-indigo">Câu ${idx + 1} (Unit ${q.unit})</span>
+            ${q.inRevision ? `<span class="badge badge-rev">⭐ Cuối sách • ${esc(q.revisionRef)}</span>` : ''}
+          </div>
           ${!m.submitted ? `
             <button class="btn" style="padding:5px 10px;font-size:0.8rem;" onclick="toggleMockVi('${q.id}')">
               ${qShowVi ? '🙈 Ẩn dịch' : '🌐 Hiện dịch'}
@@ -814,7 +1056,7 @@ function renderMock() {
           ` : ''}
         </div>
         <div class="question-text">${esc(q.q)}</div>
-        ${qShowVi ? `<div class="translation-box">🇻🇳 ${esc(q.vi)}</div>` : ''}
+        ${!m.submitted && qShowVi ? `<div class="translation-box">🇻🇳 ${esc(q.vi)}</div>` : ''}
         <div class="options-grid">
           ${q.options.map((opt, oi) => {
             let cls = 'option-btn';
@@ -832,13 +1074,23 @@ function renderMock() {
             `;
           }).join('')}
         </div>
-        ${m.submitted ? `<div class="explain-box">${esc(q.explain)}</div>` : ''}
+        ${m.submitted ? renderFeedbackBlock({
+          isCorrect: m.mcAnswers[q.id] === q.answer,
+          statusHtml: m.mcAnswers[q.id] === q.answer
+            ? `✅ <strong>Chính xác!</strong> Đáp án đúng là <strong>${letters[q.answer]}. ${esc(q.options[q.answer])}</strong>`
+            : `❌ <strong>${m.mcAnswers[q.id] === undefined ? 'Chưa chọn.' : 'Chưa đúng.'}</strong> Đáp án đúng là <strong>${letters[q.answer]}. ${esc(q.options[q.answer])}</strong>.`,
+          viFull: q.viFull || q.vi,
+          explain: q.explain
+        }) : ''}
       </div>
     `;
     }).join('')}
 
     <div class="card">
-      <h3 class="section-title" style="margin-bottom:10px;">PART 2A: CLOZE TEST — ${esc(m.cloze.title)}</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="section-title">PART 2A: CLOZE TEST (Unit ${m.cloze.unit}) — ${esc(m.cloze.title)}</h3>
+        ${m.cloze.inRevision ? `<span class="badge badge-rev">⭐ Ôn cuối sách • ${esc(m.cloze.revisionRef)}</span>` : ''}
+      </div>
       <div class="word-bank">
         ${m.cloze.wordBank.map((w) => `<span class="bank-chip">${esc(w)}</span>`).join('')}
       </div>
@@ -855,9 +1107,9 @@ function renderMock() {
             .join('');
           return `<select class="${cls}" ${m.submitted ? 'disabled' : ''} onchange="pickMockCloze(${num}, this.value)">${opts}</select>`;
         });
-        return `<div class="cloze-paragraph">${html}${m.submitted ? `<div class="translation-box" style="line-height:1.6;">🇻🇳 ${esc(p.vi)}</div>` : ''}</div>`;
+        return `<div class="cloze-paragraph">${html}${m.submitted ? `<div class="translation-box" style="line-height:1.6;">🇻🇳 <strong>Dịch đoạn:</strong> ${esc(p.vi)}</div>` : ''}</div>`;
       }).join('')}
-      ${m.submitted ? `<div class="explain-box"><strong>Đáp án đúng:</strong> ${Object.entries(m.cloze.answers).map(([k, v]) => `(${k}) ${esc(v)}`).join(' • ')}</div>` : ''}
+      ${m.submitted ? renderClozeExplanations(m.cloze, m.clozeAnswers) : ''}
     </div>
 
     <div class="card">
@@ -877,8 +1129,11 @@ function renderMock() {
     <div class="card">
       <h3 class="section-title" style="margin-bottom:10px;">PART 3: TRANSLATION (4 câu)</h3>
       ${m.trans.map((t, idx) => `
-        <div class="question-card">
-          <span class="badge badge-amber">${esc(t.source)}</span>
+        <div class="question-card ${t.inRevision ? 'is-revision' : ''}">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge badge-amber">${esc(t.source)}</span>
+            ${t.inRevision ? `<span class="badge badge-rev">⭐ Cuối sách • ${esc(t.revisionRef)}</span>` : ''}
+          </div>
           <div class="question-text" style="margin-top:8px;">${idx + 1}. ${esc(t.prompt)}</div>
           <textarea class="answer-textarea" ${m.submitted ? 'disabled' : ''} placeholder="Nhập bản dịch..." oninput="state.mock.transInputs['${t.id}']=this.value">${esc(m.transInputs[t.id] || '')}</textarea>
           ${m.submitted ? `<div class="answer-reveal"><strong>✅ Đáp án tham khảo:</strong> ${esc(t.answer)}</div>` : ''}
@@ -915,14 +1170,15 @@ window.toggleMasteredVocab = (id) => {
 
 window.setPart1Mode = (m) => { state.part1Mode = m; render(); };
 window.setPart1Unit = (u) => { state.part1Unit = u; state.mcOrder = null; render(); };
+window.toggleMcRevision = () => { state.mcOnlyRevision = !state.mcOnlyRevision; state.mcOrder = null; render(); };
 window.shuffleMC = () => {
-  const list = state.part1Unit === 'all' ? MC_DATA : MC_DATA.filter((q) => q.unit === state.part1Unit);
+  const list = getFilteredMC();
   state.mcOrder = shuffleArray(list.map((q) => q.id));
   render();
 };
 
 window.resetMC = () => {
-  const targetIds = new Set((state.part1Unit === 'all' ? MC_DATA : MC_DATA.filter((q) => q.unit === state.part1Unit)).map((q) => q.id));
+  const targetIds = new Set(getFilteredMC().map((q) => q.id));
   targetIds.forEach((id) => {
     delete progress.mcAttempts[id];
   });
@@ -948,7 +1204,7 @@ window.answerMC = (id, optionIdx) => {
   render();
 };
 
-window.setMatchUnit = (u) => { state.matchUnit = u; state.matchSelectedTerm = null; render(); };
+window.setMatchUnit = (u) => { state.matchUnit = u; state.matchSelectedTerm = null; state.matchLastFeedback = null; render(); };
 window.toggleMatchVi = (u) => {
   const curr = state.matchShowVi[u] !== undefined ? state.matchShowVi[u] : progress.showTranslation;
   state.matchShowVi[u] = !curr;
@@ -958,18 +1214,42 @@ window.resetMatching = (u) => {
   state.matchMatchedIds[u] = [];
   state.matchShuffledDefs[u] = null;
   state.matchSelectedTerm = null;
+  state.matchLastFeedback = null;
   render();
 };
 window.selectMatchTerm = (id) => { state.matchSelectedTerm = id; render(); };
 window.selectMatchDef = (defId) => {
   if (!state.matchSelectedTerm) return;
   const u = state.matchUnit;
+  const pairs = MATCHING_DATA[u].pairs;
+  const selectedPair = pairs.find((p) => p.id === state.matchSelectedTerm);
+  if (!selectedPair) return;
+
   if (state.matchSelectedTerm === defId) {
     if (!state.matchMatchedIds[u]) state.matchMatchedIds[u] = [];
     if (!state.matchMatchedIds[u].includes(defId)) state.matchMatchedIds[u].push(defId);
+    state.matchLastFeedback = {
+      unit: u,
+      correct: true,
+      term: selectedPair.term,
+      termVi: selectedPair.termVi,
+      def: selectedPair.def,
+      defVi: selectedPair.defVi,
+      explain: selectedPair.explain
+    };
     state.matchSelectedTerm = null;
     render();
   } else {
+    state.matchLastFeedback = {
+      unit: u,
+      correct: false,
+      term: selectedPair.term,
+      termVi: selectedPair.termVi,
+      def: selectedPair.def,
+      defVi: selectedPair.defVi,
+      explain: selectedPair.explain
+    };
+    render();
     const el = document.getElementById(`mdef-${defId}`);
     if (el) {
       el.classList.add('wrong-flash');
@@ -1054,6 +1334,7 @@ window.resetReadArticle = (articleId) => {
 
 window.setTransUnit = (u) => { state.transUnit = u; render(); };
 window.setTransDir = (d) => { state.transDir = d; render(); };
+window.toggleTransRevision = () => { state.transOnlyRevision = !state.transOnlyRevision; render(); };
 window.onTransInput = (id, val) => { state.transUserInputs[id] = val; };
 window.toggleTransHint = (id) => { state.transShowHint[id] = !state.transShowHint[id]; render(); };
 window.toggleTransAns = (id) => { state.transShowAnswer[id] = !state.transShowAnswer[id]; render(); };
@@ -1073,6 +1354,63 @@ window.resetFilteredTrans = () => {
   render();
 };
 
+window.setRevMode = (m) => { state.revMode = m; render(); };
+window.selectRevCloze = (id) => { state.revClozeId = id; state.clozeActiveBankWord = null; render(); };
+window.setRevMatchKey = (k) => { state.revMatchKey = k; state.revMatchSelectedTerm = null; state.revMatchLastFeedback = null; render(); };
+window.toggleRevMatchVi = (k) => {
+  const curr = state.revMatchShowVi[k] !== undefined ? state.revMatchShowVi[k] : progress.showTranslation;
+  state.revMatchShowVi[k] = !curr;
+  render();
+};
+window.resetRevMatching = (k) => {
+  state.revMatchMatchedIds[k] = [];
+  state.revMatchShuffledDefs[k] = null;
+  state.revMatchSelectedTerm = null;
+  state.revMatchLastFeedback = null;
+  render();
+};
+window.selectRevMatchTerm = (id) => { state.revMatchSelectedTerm = id; render(); };
+window.selectRevMatchDef = (defId) => {
+  if (!state.revMatchSelectedTerm) return;
+  const k = state.revMatchKey;
+  const pairs = REVISION_MATCHING_DATA[k].pairs;
+  const selectedPair = pairs.find((p) => p.id === state.revMatchSelectedTerm);
+  if (!selectedPair) return;
+
+  if (state.revMatchSelectedTerm === defId) {
+    if (!state.revMatchMatchedIds[k]) state.revMatchMatchedIds[k] = [];
+    if (!state.revMatchMatchedIds[k].includes(defId)) state.revMatchMatchedIds[k].push(defId);
+    state.revMatchLastFeedback = {
+      key: k,
+      correct: true,
+      term: selectedPair.term,
+      termVi: selectedPair.termVi,
+      def: selectedPair.def,
+      defVi: selectedPair.defVi,
+      explain: selectedPair.explain
+    };
+    state.revMatchSelectedTerm = null;
+    render();
+  } else {
+    state.revMatchLastFeedback = {
+      key: k,
+      correct: false,
+      term: selectedPair.term,
+      termVi: selectedPair.termVi,
+      def: selectedPair.def,
+      defVi: selectedPair.defVi,
+      explain: selectedPair.explain
+    };
+    render();
+    const el = document.getElementById(`rmdef-${defId}`);
+    if (el) {
+      el.classList.add('wrong-flash');
+      setTimeout(() => el.classList.remove('wrong-flash'), 450);
+    }
+  }
+};
+
+window.setMockScope = (scope) => { state.mockScope = scope; render(); };
 window.startMockExam = startMockExam;
 window.submitMockExam = submitMockExam;
 window.toggleMockVi = (id) => {
@@ -1094,6 +1432,7 @@ function render() {
   else if (state.tab === 'part1') main.innerHTML = renderPart1();
   else if (state.tab === 'part2') main.innerHTML = renderPart2();
   else if (state.tab === 'part3') main.innerHTML = renderPart3();
+  else if (state.tab === 'revision') main.innerHTML = renderRevision();
   else if (state.tab === 'mock') main.innerHTML = renderMock();
 }
 
@@ -1119,6 +1458,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.clozeShowVi = {};
     state.readShowVi = {};
     state.readQShowVi = {};
+    state.revMatchShowVi = {};
     if (state.mock) state.mock.showVi = {};
     saveProgress();
     applyThemeAndTranslateUI();
